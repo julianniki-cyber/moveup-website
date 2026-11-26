@@ -1,0 +1,23 @@
+/* MOVE UP Fitness Studio — global styles. Most layout styles are inline in index.html. */
+html{scroll-behavior:smooth}
+body{margin:0;background:#0E0F12}
+a{color:#A4E534}a:hover{color:#C6F27A}
+.mu *{box-sizing:border-box}
+.mu h1,.mu h2,.mu h3{font-family:'Archivo',sans-serif;font-stretch:125%;font-style:italic;font-weight:900;text-transform:uppercase;margin:0;letter-spacing:-0.01em;line-height:.95}
+.btn{transition:box-shadow .2s,transform .2s}.btn:hover{box-shadow:0 0 0 4px rgba(164,229,52,.22),0 0 32px rgba(164,229,52,.45);transform:translateY(-2px)}
+.arr{transition:transform .2s}.card:hover .arr{transform:translate(4px,-4px)}
+.mu input,.mu select{font:inherit}
+.mu input:focus,.mu select:focus,.mu a:focus-visible{outline:2px solid #A4E534;outline-offset:2px}
+.navl{display:flex}@media (max-width:860px){.navl{display:none}}
+@media (prefers-reduced-motion:reduce){.btn,.arr{transition:none}.btn:hover{transform:none}}
+
+/* ---------- Phone layout ---------- */
+@media (max-width:860px){
+  .hero-photo{position:relative!important;right:auto!important;width:100%!important;height:420px;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)!important;order:2}
+  #top{flex-direction:column;align-items:stretch!important}
+  .cd-box{width:auto!important;flex:1 1 0;min-width:0}
+  header a span{white-space:nowrap}
+}
+@media (max-width:420px){
+  .cd-box div:first-child{font-size:28px!important}
+}
