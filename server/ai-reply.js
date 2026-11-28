@@ -85,7 +85,7 @@ async function generateReply({ facts, history, message }) {
 
 // Turns SDK errors into a short message for the dashboard and the server log.
 function describeError(err) {
-  if (err instanceof Anthropic.AuthenticationError) return 'The Anthropic API key in server/.env was rejected.';
+  if (err instanceof Anthropic.AuthenticationError) return 'The Anthropic API key was rejected. Check ANTHROPIC_API_KEY in server/.env (on this computer) or in the host\'s environment settings (online demo).';
   if (err instanceof Anthropic.RateLimitError) return 'Too many requests to the AI right now. Try again in a minute.';
   if (err instanceof Anthropic.BadRequestError) return 'The AI request was rejected: ' + err.message;
   if (err instanceof Anthropic.APIError) return 'AI service error' + (err.status ? ' ' + err.status : '') + ': ' + err.message;
