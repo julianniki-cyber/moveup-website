@@ -38,7 +38,15 @@ const DRY_RUN = process.env.DRY_RUN === '1';
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const VERIFY_TOKEN = process.env.WA_VERIFY_TOKEN || '';
 const APP_SECRET = process.env.WA_APP_SECRET || '';
-const AI_READY = Boolean(process.env.ANTHROPIC_API_KEY);
+// Hosting dashboards make it easy to paste a key with spaces, line breaks or quotes: strip them.
+const rawAiKey = process.env.ANTHROPIC_API_KEY || '';
+const cleanAiKey = rawAiKey.replace(/\s+/g, '').replace(/^["']+|["']+$/g, '');
+if (cleanAiKey) process.env.ANTHROPIC_API_KEY = cleanAiKey;
+const AI_READY = Boolean(cleanAiKey);
+// Shown on /health to help spot a bad paste. Never shows the key itself.
+const AI_KEY_CHECK = !cleanAiKey ? 'missing'
+  : !cleanAiKey.startsWith('sk-ant-') ? 'does not start with sk-ant-'
+  : cleanAiKey !== rawAiKey ? 'cleaned (had spaces or quotes)' : 'ok';
 
 // Loaded after .env so the SDK sees ANTHROPIC_API_KEY.
 const ai = require('./ai-reply');
@@ -229,7 +237,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
 
   if (req.method === 'GET' && url.pathname === '/health') {
-    return send(res, 200, { ok: true, configured: configured || DRY_RUN, dryRun: DRY_RUN, templates: Object.keys(TEMPLATES), ai: AI_READY, aiModel: ai.MODEL, autoReply: bot.autoReply, webhook: Boolean(VERIFY_TOKEN), keyRequired: Boolean(ADMIN_KEY) });
+    return send(res, 200, { ok: true, configured: configured || DRY_RUN, dryRun: DRY_RUN, templates: Object.keys(TEMPLATES), ai: AI_READY, aiKeyCheck: AI_KEY_CHECK, aiKeyLength: cleanAiKey.length, aiModel: ai.MODEL, autoReply: bot.autoReply, webhook: Boolean(VERIFY_TOKEN), keyRequired: Boolean(ADMIN_KEY) });
   }
 
   // Meta checks the webhook address once when you connect it.
