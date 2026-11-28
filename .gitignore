@@ -1,0 +1,5 @@
+server/.env
+server/inbox.json
+server/bot.json
+node_modules/
+.DS_Store

@@ -1,0 +1,8 @@
+{
+  "lead_welcome": { "name": "moveup_lead_welcome", "language": "en", "params": ["name", "studio"] },
+  "trial_followup": { "name": "moveup_trial_followup", "language": "en", "params": ["name", "studio"] },
+  "renewal": { "name": "moveup_renewal_reminder", "language": "en", "params": ["name", "plan", "studio", "expiry"] },
+  "expired": { "name": "moveup_membership_expired", "language": "en", "params": ["name", "studio", "expiry"] },
+  "payment_due": { "name": "moveup_payment_due", "language": "en", "params": ["name", "studio", "due"] },
+  "inactive": { "name": "moveup_we_miss_you", "language": "en", "params": ["name", "studio", "days"] }
+}

@@ -69,6 +69,15 @@ const WHATSAPP_NUMBER = "919962301061";
       "Preferred timing: " + time;
     link.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
   }
+  // Also save the claim to the Studio Desk (admin/) when it is opened from the same address.
+  let savedKey = "";
+  link.addEventListener("click", () => {
+    const [name, phone, goal, time] = fields.map((f) => f.value.trim());
+    const key = phone.replace(/\D/g, "");
+    if (!name || key.length < 10 || key === savedKey || !window.MUStore) return;
+    window.MUStore.addLead({ name, phone, program: goal, source: "Website", notes: "Founding member claim. Preferred timing: " + time });
+    savedKey = key;
+  });
   fields.forEach((f) => f.addEventListener("input", update));
   fields.forEach((f) => f.addEventListener("change", update));
   document.getElementById("claim-form").addEventListener("submit", (e) => e.preventDefault());
