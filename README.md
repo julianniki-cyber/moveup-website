@@ -57,6 +57,8 @@ Studio Desk > **WhatsApp auto-reply** answers customer questions automatically f
 
 The fact sheet is `server/studio-facts.md`, also editable on that page. **Prices, timings, the ladies' batch and the Founding Member offer in it are sample values for the demo.** Replace them before going live.
 
+**Online demo for the client** (Render, free plan): Render > New > Blueprint > this repo. `render.yaml` sets everything up; Render asks for `ANTHROPIC_API_KEY` and `ADMIN_KEY` (the demo passcode). The hosted Studio Desk connects to `serverUrl` in `js/config.js` (`https://moveup-autoreply.onrender.com`). Visitors get 40 test replies an hour (`CHAT_LIMIT_PER_HOUR`). On the free plan the server sleeps after 15 idle minutes, so the first reply after that takes up to a minute, and fact sheet edits reset when it restarts.
+
 **Going live** (the bot answers the real studio WhatsApp number):
 
 1. Host the `server` folder somewhere that is always on and has an HTTPS address (Render, Railway or a small VPS). Meta can't reach a laptop.

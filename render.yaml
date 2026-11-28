@@ -1,0 +1,24 @@
+# Render blueprint for the MOVE UP auto-reply server (the server/ folder).
+# Render > New > Blueprint > pick this repo. It asks for the two secret values.
+services:
+  - type: web
+    name: moveup-autoreply
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_KEY
+        sync: false
+      - key: AI_MODEL
+        value: claude-opus-5-5
+      - key: ALLOW_ORIGIN
+        value: https://julianniki-cyber.github.io
+      - key: DRY_RUN
+        value: "1"
+      - key: CHAT_LIMIT_PER_HOUR
+        value: "40"

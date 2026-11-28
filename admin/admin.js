@@ -586,14 +586,22 @@
   ];
   var AR_TOPIC = { pricing: 'Pricing', timings: 'Timings', location: 'Location', offer: 'Offer', programs: 'Programs', facilities: 'Facilities', trainers: 'Trainers', ladies: "Ladies' batch", joining: 'Joining', greeting: 'Greeting', other: 'Other' };
 
-  function arBase() { return String(db.settings.apiEndpoint || 'http://localhost:8787/send').replace(/\/send\/?$/, ''); }
+  // On the hosted site, use the online server from js/config.js unless Settings names another one.
+  function arBase() {
+    var saved = String(db.settings.apiEndpoint || '');
+    var online = String((window.MU_CONFIG || {}).serverUrl || '').replace(/\/$/, '');
+    var onThisComputer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (!onThisComputer && online && (!saved || /localhost|127\.0\.0\.1/.test(saved))) return online;
+    return (saved || 'http://localhost:8787/send').replace(/\/send\/?$/, '');
+  }
   function arFetch(pathName, body) {
     var opts = { headers: { 'Content-Type': 'application/json' } };
     if (db.settings.serverKey) opts.headers['X-Admin-Key'] = db.settings.serverKey;
     if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
     return fetch(arBase() + pathName, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || j.ok === false) throw new Error(j.error || ('Server replied ' + r.status));
+        if (r.status === 401) { ar.needKey = true; arPaint('ar-status', arStatusHtml()); }
+        if (!r.ok || j.ok === false) { var err = new Error(j.error || ('Server replied ' + r.status)); err.status = r.status; throw err; }
         return j;
       });
     }, function () { throw new Error('offline'); });
@@ -601,7 +609,11 @@
 
   function arStatusHtml() {
     var h = ar.health;
-    if (!h) return '<div class="banner"><p>Checking the auto-reply server…</p></div>';
+    if (!h) return '<div class="banner"><p>Connecting to the auto-reply server… The first time in a while this can take up to a minute while it wakes up.</p></div>';
+    if (ar.needKey) {
+      return '<form class="banner warn" data-form="ar-key"><p><b>Enter the demo passcode</b> to try the auto-reply.</p>' +
+        '<span class="actions"><input class="input" name="key" type="password" aria-label="Demo passcode" autocomplete="off" style="width:200px" required><button class="btn primary sm" type="submit">Unlock</button></span></form>';
+    }
     if (h.error) return '<div class="banner warn"><p><b>Server not running.</b> Open a terminal in the <code>server</code> folder and run <code>npm install</code> then <code>npm start</code>. Address used: ' + esc(arBase()) + '</p><button class="btn sm" type="button" data-act="ar-refresh">Check again</button></div>';
     if (!h.ai) return '<div class="banner warn"><p><b>AI key missing.</b> Add <code>ANTHROPIC_API_KEY</code> to <code>server/.env</code> and restart the server.</p><button class="btn sm" type="button" data-act="ar-refresh">Check again</button></div>';
     var live = h.webhook && h.configured && !h.dryRun;
@@ -684,7 +696,7 @@
     arFetch('/chat', { message: text, history: history, facts: ta ? ta.value : undefined }).then(function (j) {
       ar.chat.push({ role: 'assistant', text: j.reply, topic: j.topic, handoff: j.handoff, at: Date.now() });
     }, function (e) {
-      var why = e.message === 'offline' ? 'The auto-reply server is not running. Start it from the server folder with npm start.' : e.message;
+      var why = e.message === 'offline' ? 'The auto-reply server is not reachable. On this computer, start it from the server folder with npm start.' : e.status === 401 ? 'Enter the demo passcode at the top of the page first.' : e.message;
       ar.chat.push({ role: 'assistant', text: why, error: true, at: Date.now() });
     }).then(function () {
       ar.busy = false; arPaintChat();
@@ -1434,6 +1446,10 @@
     }
   });
   Object.assign(forms, {
+    'ar-key': function (f) {
+      db.settings.serverKey = val(f, 'key'); persist();
+      ar.needKey = false; arLoad();
+    },
     'ar-chat': function (f) { var q = f.elements.q.value; f.elements.q.value = ''; arAsk(q); },
     'ar-facts': function (f) {
       db.settings.serverKey = val(f, 'serverKey'); persist();

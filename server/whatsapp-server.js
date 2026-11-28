@@ -55,6 +55,18 @@ const bot = Object.assign({ autoReply: true }, readJSON(botPath, {}));
 const inbox = readJSON(inboxPath, {});
 const seenIds = new Set();
 
+// Limits AI test-chat requests per visitor, so a shared demo link can't run up the bill.
+const CHAT_LIMIT = Number(process.env.CHAT_LIMIT_PER_HOUR || 40);
+const chatHits = {};
+function chatAllowed(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now();
+  const hits = (chatHits[ip] || []).filter((t) => now - t < 3600 * 1000);
+  if (hits.length >= CHAT_LIMIT) { chatHits[ip] = hits; return false; }
+  hits.push(now); chatHits[ip] = hits;
+  return true;
+}
+
 // Maps each dashboard message type to a template approved in Meta Business Manager.
 const templatesPath = path.join(__dirname, 'templates.json');
 const TEMPLATES = fs.existsSync(templatesPath) ? JSON.parse(fs.readFileSync(templatesPath, 'utf8')) : {};
@@ -244,6 +256,7 @@ const server = http.createServer(async (req, res) => {
       const message = String(body.message || '').trim();
       if (!message) return send(res, 400, { ok: false, error: 'Type a question first' });
       if (!AI_READY) return send(res, 503, { ok: false, error: 'Add ANTHROPIC_API_KEY to server/.env and restart the server' });
+      if (!chatAllowed(req)) return send(res, 429, { ok: false, error: 'Demo limit reached for this hour. Try again later.' });
       const facts = typeof body.facts === 'string' && body.facts.trim() ? body.facts : readFacts();
       const out = await ai.generateReply({ facts, history: Array.isArray(body.history) ? body.history : [], message: message.slice(0, 2000) });
       return send(res, 200, Object.assign({ ok: true }, out));
