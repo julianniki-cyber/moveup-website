@@ -237,7 +237,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
 
   if (req.method === 'GET' && url.pathname === '/health') {
-    return send(res, 200, { ok: true, configured: configured || DRY_RUN, dryRun: DRY_RUN, templates: Object.keys(TEMPLATES), ai: AI_READY, aiKeyCheck: AI_KEY_CHECK, aiKeyLength: cleanAiKey.length, aiModel: ai.MODEL, autoReply: bot.autoReply, webhook: Boolean(VERIFY_TOKEN), keyRequired: Boolean(ADMIN_KEY) });
+    return send(res, 200, { ok: true, configured: configured || DRY_RUN, dryRun: DRY_RUN, templates: Object.keys(TEMPLATES), ai: AI_READY, aiKeyCheck: AI_KEY_CHECK, aiKeyLength: cleanAiKey.length, aiKeyFingerprint: cleanAiKey ? crypto.createHash('sha256').update(cleanAiKey).digest('hex').slice(0, 8) : '',aiModel: ai.MODEL, autoReply: bot.autoReply, webhook: Boolean(VERIFY_TOKEN), keyRequired: Boolean(ADMIN_KEY) });
   }
 
   // Meta checks the webhook address once when you connect it.
